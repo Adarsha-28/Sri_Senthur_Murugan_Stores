@@ -17,11 +17,15 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
+    if (res.data.token) {
+      localStorage.setItem('ssms_token', res.data.token);
+    }
     setAdmin(res.data.admin);
   };
 
   const logout = async () => {
-    await api.post('/auth/logout');
+    await api.post('/auth/logout').catch(() => {});
+    localStorage.removeItem('ssms_token');
     setAdmin(null);
   };
 

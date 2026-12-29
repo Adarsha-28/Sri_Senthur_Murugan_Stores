@@ -44,6 +44,7 @@ router.post('/login', loginLimiter, async (req, res, next) => {
 
     res.cookie('token', token, cookieOptions());
     res.json({
+      token,
       admin: { id: admin._id, name: admin.name, email: admin.email, lastLogin: admin.lastLogin },
     });
   } catch (err) {
