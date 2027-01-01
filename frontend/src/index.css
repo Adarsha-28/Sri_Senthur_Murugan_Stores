@@ -1,16 +1,48 @@
 :root {
-  --bg: #F8FAF9;
+  --bg: #FDF8EE;
   --surface: #FFFFFF;
-  --border: #E4EAE6;
-  --text: #1C2421;
-  --muted: #64706B;
-  --primary: #2F6F5E;
-  --primary-hover: #25594B;
-  --accent-light: #E6F0EC;
-  --accent-soft: #F1F6F4;
+  --border: #EADCC5;
+  --text: #2C1810;
+  --muted: #786355;
+  --primary: #7A1C1C;
+  --primary-hover: #5E1414;
+  --accent-light: #FBF0D9;
+  --accent-soft: #FAF3E3;
+  --gold: #C89B3C;
   --success: #2E7D5B;
   --warning: #D99B26;
-  --danger: #C94A4A;
+  --danger: #B83232;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 * {
@@ -36,6 +68,12 @@ body {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+  border-color: #DEC8A4;
+  box-shadow: 0 6px 18px rgba(122, 28, 28, 0.07);
 }
 
 .login-box {
@@ -73,11 +111,12 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 9px;
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary), #9B2C2C);
   color: #fff;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(122, 28, 28, 0.22);
 }
 
 .brand h2 {
@@ -161,11 +200,13 @@ body {
   text-decoration: none;
   padding: 0.55rem 0.75rem;
   border-radius: 6px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .nav-links a:hover {
   background: var(--accent-soft);
   color: var(--text);
+  transform: translateX(3px);
 }
 
 .nav-links a.active {
@@ -177,7 +218,11 @@ body {
 .main-content {
   flex: 1;
   padding: 1.5rem;
-  max-width: 1100px;
+  min-width: 0;
+}
+
+.main-content > * {
+  animation: fadeSlideIn 0.35s ease-out;
 }
 
 .grid {
@@ -209,12 +254,14 @@ select {
   font: inherit;
   background: var(--surface);
   color: var(--text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input:focus,
 select:focus {
-  outline: 2px solid var(--accent-light);
+  outline: none;
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--accent-light);
 }
 
 .btn {
@@ -230,10 +277,22 @@ select:focus {
   cursor: pointer;
   font: inherit;
   font-weight: 600;
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(122, 28, 28, 0.2);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .btn.ghost {
@@ -269,6 +328,14 @@ th {
   font-weight: 600;
 }
 
+tbody tr {
+  transition: background 0.15s ease;
+}
+
+tbody tr:hover {
+  background: var(--accent-soft);
+}
+
 .muted {
   color: var(--muted);
   font-size: 0.9rem;
@@ -279,14 +346,106 @@ th {
   margin: 0.5rem 0;
 }
 
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge.cash {
+  background: #E8F5EE;
+  color: var(--success);
+}
+
+.badge.gpay {
+  background: var(--accent-light);
+  color: var(--primary);
+}
+
+.btn.sm {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.action-group {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.summary-strip {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.9rem;
+  margin-top: 0.75rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.35rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--gold));
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.toast-stack {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 60;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 22px rgba(44, 24, 16, 0.14);
+  font-weight: 600;
+  font-size: 0.9rem;
+  animation: fadeSlideIn 0.22s ease-out;
+}
+
+.toast.success {
+  border-left: 4px solid var(--success);
+  color: var(--success);
+}
+
+.toast.error {
+  border-left: 4px solid var(--danger);
+  color: var(--danger);
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(28, 36, 33, 0.4);
+  background: rgba(44, 24, 16, 0.45);
   display: grid;
   place-items: center;
   padding: 1rem;
   z-index: 50;
+  animation: fadeIn 0.2s ease-out;
 }
 
 .modal-card {
@@ -296,7 +455,8 @@ th {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 1.25rem;
-  box-shadow: 0 12px 30px rgba(28, 36, 33, 0.14);
+  box-shadow: 0 12px 30px rgba(44, 24, 16, 0.18);
+  animation: modalPop 0.22s ease-out;
 }
 
 .modal-actions {
@@ -304,6 +464,31 @@ th {
   justify-content: flex-end;
   gap: 0.65rem;
   margin-top: 1.15rem;
+}
+
+.sales-banner {
+  width: 100%;
+  height: 260px;
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 14px rgba(122, 28, 28, 0.1);
+  animation: fadeSlideIn 0.4s ease-out;
+}
+
+.sales-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46.8%;
+  transition: transform 0.5s ease;
+}
+
+.sales-banner:hover img {
+  transform: scale(1.015);
 }
 
 @media (max-width: 768px) {

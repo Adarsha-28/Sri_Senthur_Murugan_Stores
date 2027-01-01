@@ -12,6 +12,7 @@ router.use(requireAuth);
 const saleSchema = z.object({
   category: z.string().min(1),
   amount: z.coerce.number().positive(),
+  paymentMode: z.enum(['cash', 'gpay']).default('cash'),
   businessDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).default(() => getTodayIST()),
   description: z.string().trim().max(300).optional().default(''),
 });
@@ -21,6 +22,7 @@ const serializeSale = (s) => ({
   category: s.category,
   amountPaise: s.amountPaise,
   amount: paiseToRupees(s.amountPaise),
+  paymentMode: s.paymentMode || 'cash',
   businessDate: s.businessDate,
   description: s.description,
   createdAt: s.createdAt,
@@ -36,6 +38,7 @@ router.post('/', async (req, res, next) => {
     const sale = await Sale.create({
       category: category._id,
       amountPaise: rupeesToPaise(data.amount),
+      paymentMode: data.paymentMode,
       businessDate: data.businessDate,
       description: data.description,
       createdBy: req.admin._id,
@@ -50,7 +53,7 @@ router.post('/', async (req, res, next) => {
 
 router.get('/', async (req, res, next) => {
   try {
-    const { from, to, category, page = 1, limit = 25 } = req.query;
+    const { from, to, category, paymentMode, page = 1, limit = 50 } = req.query;
     const filter = {};
     if (from || to) {
       filter.businessDate = {};
@@ -58,19 +61,42 @@ router.get('/', async (req, res, next) => {
       if (to) filter.businessDate.$lte = to;
     }
     if (category) filter.category = category;
+    if (paymentMode === 'cash') filter.paymentMode = { $ne: 'gpay' };
+    else if (paymentMode === 'gpay') filter.paymentMode = 'gpay';
 
     const skip = (Number(page) - 1) * Number(limit);
-    const [items, total] = await Promise.all([
+    const [items, total, summaryAgg] = await Promise.all([
       Sale.find(filter)
         .populate('category', 'name isActive')
         .sort({ businessDate: -1, createdAt: -1 })
         .skip(skip)
         .limit(Number(limit)),
       Sale.countDocuments(filter),
+      Sale.aggregate([
+        { $match: filter },
+        {
+          $group: {
+            _id: null,
+            totalPaise: { $sum: '$amountPaise' },
+            cashPaise: {
+              $sum: { $cond: [{ $eq: [{ $ifNull: ['$paymentMode', 'cash'] }, 'cash'] }, '$amountPaise', 0] },
+            },
+            gpayPaise: {
+              $sum: { $cond: [{ $eq: ['$paymentMode', 'gpay'] }, '$amountPaise', 0] },
+            },
+          },
+        },
+      ]),
     ]);
 
+    const agg = summaryAgg[0];
     res.json({
       sales: items.map(serializeSale),
+      summary: {
+        totalAmount: paiseToRupees(agg?.totalPaise || 0),
+        cashAmount: paiseToRupees(agg?.cashPaise || 0),
+        gpayAmount: paiseToRupees(agg?.gpayPaise || 0),
+      },
       pagination: { total, page: Number(page), limit: Number(limit) },
     });
   } catch (err) {
@@ -97,6 +123,7 @@ router.put('/:id', async (req, res, next) => {
     const oldData = existing.toObject();
     existing.category = data.category;
     existing.amountPaise = rupeesToPaise(data.amount);
+    existing.paymentMode = data.paymentMode;
     existing.businessDate = data.businessDate;
     existing.description = data.description;
     existing.updatedBy = req.admin._id;
