@@ -3,7 +3,7 @@
   --surface: #FFFFFF;
   --border: #EADCC5;
   --text: #2C1810;
-  --muted: #786355;
+  --muted: #594336;
   --primary: #7A1C1C;
   --primary-hover: #5E1414;
   --accent-light: #FBF0D9;
@@ -42,6 +42,15 @@
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes olivattamSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
@@ -493,13 +502,41 @@ tbody tr:hover {
 }
 
 .tamil-header {
-  background: linear-gradient(135deg, #FFFDF7 0%, #FBF0D9 100%);
-  border: 1px solid var(--gold);
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #FFFDF5 0%, #FCEBC8 55%, #F5DDA9 100%);
+  border: 1.5px solid var(--gold);
   border-radius: 12px;
-  padding: 1rem 1.5rem;
+  padding: 1.15rem 1.5rem;
   text-align: center;
   margin-bottom: 1.15rem;
-  box-shadow: 0 4px 14px rgba(122, 28, 28, 0.08);
+  box-shadow: 0 6px 20px rgba(122, 28, 28, 0.1), inset 0 0 28px rgba(200, 155, 60, 0.18);
+}
+
+.tamil-header::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 460px;
+  height: 460px;
+  background:
+    radial-gradient(circle, rgba(255, 215, 110, 0.35) 0%, rgba(255, 215, 110, 0.12) 40%, transparent 70%),
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(200, 155, 60, 0.14) 0deg 8deg,
+      transparent 8deg 18deg
+    );
+  border-radius: 50%;
+  mask-image: radial-gradient(circle, black 15%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, black 15%, transparent 68%);
+  pointer-events: none;
+  animation: olivattamSpin 45s linear infinite;
+}
+
+.tamil-header > * {
+  position: relative;
+  z-index: 1;
 }
 
 .pillayar-suzhi {
@@ -522,7 +559,7 @@ tbody tr:hover {
   margin: 0.1rem 0 0.3rem;
   font-size: clamp(0.95rem, 1.4vw, 1.1rem);
   font-weight: 700;
-  color: var(--muted);
+  color: #4E2A1E;
 }
 
 .deity-row {
@@ -540,12 +577,13 @@ tbody tr:hover {
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--gold);
-  box-shadow: 0 2px 6px rgba(122, 28, 28, 0.16);
-  transition: transform 0.2s ease;
+  box-shadow: 0 0 0 3px rgba(255, 226, 150, 0.55), 0 0 14px rgba(200, 155, 60, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .deity-avatar:hover {
   transform: scale(1.08);
+  box-shadow: 0 0 0 3px rgba(255, 226, 150, 0.8), 0 0 18px rgba(200, 155, 60, 0.75);
 }
 
 .tamil-divider {
