@@ -6,7 +6,7 @@ import { Category } from '../models/Category.js';
 
 const defaultCategories = [
   { name: 'Stationery', description: 'Notebooks, pens, office and school supplies' },
-  { name: 'Fancy', description: 'Accessories, cosmetics and fancy items' },
+  { name: 'Fancy', description: 'Bangles, hair accessories, imitation jewellery and fancy items' },
   { name: 'Gifts', description: 'Gift articles and wrapping' },
   { name: 'Tailoring', description: 'Tailoring materials and services' },
 ];

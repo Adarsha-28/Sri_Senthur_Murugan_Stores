@@ -9,6 +9,7 @@ router.use(requireAuth);
 const categorySchema = z.object({
   name: z.string().trim().min(1).max(80),
   description: z.string().trim().max(250).optional().default(''),
+  items: z.array(z.string().trim().min(1).max(80)).optional(),
 });
 
 router.get('/', async (req, res, next) => {
@@ -49,6 +50,9 @@ router.put('/:id', async (req, res, next) => {
 
     category.name = data.name;
     category.description = data.description;
+    if (data.items !== undefined) {
+      category.items = data.items;
+    }
     await category.save();
     res.json({ category });
   } catch (err) {
